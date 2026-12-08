@@ -1,0 +1,1043 @@
+{
+  "info": {
+    "name": "KonsulIn API Collection (Urutan Emas Demo Responsi)",
+    "_postman_id": "c1f7b8a2-4d1e-4f3a-9e1b-8d2a1e4f3a9e",
+    "description": "Koleksi Postman resmi yang disusun BERURUTAN (01 s.d. 23) khusus untuk demo responsi tanpa error.\n\nCukup klik Send dari nomor 01 sampai 23 secara berurutan di folder '1. Skenario Demo Utama (Klik Urut 01 - 23)'.\n\nFitur otomatis:\n- Token JWT (access_token & refresh_token) otomatis berganti sesuai akun yang login (Dosen / Mahasiswa).\n- slot_id, target_slot_id, slot_version, dan booking_id otomatis tersimpan.\n- Semua request POST/PUT/PATCH sudah dilengkapi Content-Type: application/json.\n\nPersiapan sebelum demo:\n1. Pastikan akun 'pak_dosen' (role='dosen') dan 'adella' (role='mahasiswa') sudah ada di DB konsulin.\n2. Jalankan SQL bersih data uji coba di pgAdmin sebelum maju:\n   TRUNCATE bookings, slots, outbox RESTART IDENTITY CASCADE;",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "slot_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "target_slot_id",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "slot_version",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "booking_id",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Skenario Demo Utama (Klik Urut 01 - 23)",
+      "item": [
+        {
+          "name": "01. Health Check (Cek Server Nyala)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Langkah 1: Pastikan server API berjalan normal (200 OK: 'server berjalan')."
+          }
+        },
+        {
+          "name": "02. Login Dosen (pak_dosen)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var json = pm.response.json();",
+                  "    if (json.data) {",
+                  "        if (json.data.access_token) pm.collectionVariables.set('token', json.data.access_token);",
+                  "        if (json.data.refresh_token) pm.collectionVariables.set('refresh_token', json.data.refresh_token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"pak_dosen\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Langkah 2: Login sebagai Dosen. Token JWT dan refresh_token otomatis tersimpan."
+          }
+        },
+        {
+          "name": "03. Cek Profil & Permissions Dosen",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Langkah 3: Tunjukkan ke dosen bahwa akun ini memiliki role 'dosen' dan izin slot:create, slot:update, dll."
+          }
+        },
+        {
+          "name": "04. Dosen Buka Slot Utama (Kuota 3)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var json = pm.response.json();",
+                  "    if (json.data) {",
+                  "        if (json.data.id) pm.collectionVariables.set('slot_id', json.data.id);",
+                  "        if (json.data.version) pm.collectionVariables.set('slot_version', json.data.version);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Bimbingan Bab 4 Skripsi - Sesi Pagi\",\n  \"start_time\": \"2026-12-20T09:00:00Z\",\n  \"end_time\": \"2026-12-20T10:30:00Z\",\n  \"capacity\": 3\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/slots",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "slots"
+              ]
+            },
+            "description": "Langkah 4: Dosen membuka Slot 1 dengan kuota 3 kursi. ID dan version otomatis tersimpan."
+          }
+        },
+        {
+          "name": "05. Dosen Buka Slot Kedua (Untuk Demo Swap)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var json = pm.response.json();",
+                  "    if (json.data && json.data.id) {",
+                  "        pm.collectionVariables.set('target_slot_id', json.data.id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Bimbingan Bab 4 Skripsi - Sesi Siang\",\n  \"start_time\": \"2026-12-20T13:00:00Z\",\n  \"end_time\": \"2026-12-20T14:30:00Z\",\n  \"capacity\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/slots",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "slots"
+              ]
+            },
+            "description": "Langkah 5: Dosen membuka Slot 2 agar nanti mahasiswa bisa pindah jadwal (Swap)."
+          }
+        },
+        {
+          "name": "06. Dosen Ubah Kapasitas (Optimistic Lock)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var json = pm.response.json();",
+                  "    if (json.data && json.data.version) {",
+                  "        pm.collectionVariables.set('slot_version', json.data.version);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"capacity\": 5,\n  \"version\": {{slot_version}}\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/slots/{{slot_id}}/capacity",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "slots",
+                "{{slot_id}}",
+                "capacity"
+              ]
+            },
+            "description": "Langkah 6: Ubah kapasitas slot utama jadi 5 memakai Optimistic Lock (kolom version otomatis naik dari 1 menjadi 2)."
+          }
+        },
+        {
+          "name": "07. Login Mahasiswa (adella)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var json = pm.response.json();",
+                  "    if (json.data) {",
+                  "        if (json.data.access_token) pm.collectionVariables.set('token', json.data.access_token);",
+                  "        if (json.data.refresh_token) pm.collectionVariables.set('refresh_token', json.data.refresh_token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"adella\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Langkah 7: Ganti sesi menjadi Mahasiswa (adella). Token otomatis terganti."
+          }
+        },
+        {
+          "name": "08. Mahasiswa Lihat Daftar Slot Aktif",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/slots",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "slots"
+              ]
+            },
+            "description": "Langkah 8: Mahasiswa melihat katalog slot bimbingan yang aktif."
+          }
+        },
+        {
+          "name": "09. Mahasiswa Lihat Detail Slot Utama",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/slots/{{slot_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "slots",
+                "{{slot_id}}"
+              ]
+            },
+            "description": "Langkah 9: Mahasiswa melihat detail slot utama sebelum memesan."
+          }
+        },
+        {
+          "name": "10. Mahasiswa Pesan Kursi (Pessimistic Lock FOR UPDATE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var json = pm.response.json();",
+                  "    if (json.data && json.data.id) {",
+                  "        pm.collectionVariables.set('booking_id', json.data.id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Mohon izin konsultasi bab 4 bagian concurrency database\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/slots/{{slot_id}}/book",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "slots",
+                "{{slot_id}}",
+                "book"
+              ]
+            },
+            "description": "Langkah 10: Mahasiswa memesan 1 kursi di Slot Utama. Dilindungi SELECT ... FOR UPDATE dan mencatat event ke tabel outbox."
+          }
+        },
+        {
+          "name": "11. Mahasiswa Lihat Riwayat Booking Saya",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/bookings/mine",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bookings",
+                "mine"
+              ]
+            },
+            "description": "Langkah 11: Mahasiswa melihat daftar booking miliknya (status saat ini: 'booked')."
+          }
+        },
+        {
+          "name": "12. Mahasiswa Konfirmasi Kehadiran",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/bookings/{{booking_id}}/confirm",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bookings",
+                "{{booking_id}}",
+                "confirm"
+              ]
+            },
+            "description": "Langkah 12: Mahasiswa mengonfirmasi kehadiran. Status berubah dari 'booked' menjadi 'confirmed'."
+          }
+        },
+        {
+          "name": "13. Login Dosen (Untuk Cek Pemesan)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var json = pm.response.json();",
+                  "    if (json.data) {",
+                  "        if (json.data.access_token) pm.collectionVariables.set('token', json.data.access_token);",
+                  "        if (json.data.refresh_token) pm.collectionVariables.set('refresh_token', json.data.refresh_token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"pak_dosen\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Langkah 13: Ganti sesi ke Dosen untuk mengecek daftar mahasiswa pemesan Slot Utama."
+          }
+        },
+        {
+          "name": "14. Dosen Lihat Daftar Pemesan Slot Utama",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/slots/{{slot_id}}/bookings",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "slots",
+                "{{slot_id}}",
+                "bookings"
+              ]
+            },
+            "description": "Langkah 14: Dosen melihat daftar mahasiswa pemesan Slot Utama. Akan muncul nama Adella Putri Asy'ari."
+          }
+        },
+        {
+          "name": "15. Login Mahasiswa (Untuk Swap & Catatan)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var json = pm.response.json();",
+                  "    if (json.data) {",
+                  "        if (json.data.access_token) pm.collectionVariables.set('token', json.data.access_token);",
+                  "        if (json.data.refresh_token) pm.collectionVariables.set('refresh_token', json.data.refresh_token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"adella\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Langkah 15: Ganti sesi kembali ke Mahasiswa untuk demo fitur Swap dan Notes."
+          }
+        },
+        {
+          "name": "16. Mahasiswa Tukar Jadwal / Swap (Deadlock Prevention)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"booking_id\": {{booking_id}},\n  \"current_slot_id\": {{slot_id}},\n  \"target_slot_id\": {{target_slot_id}}\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/bookings/swap",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bookings",
+                "swap"
+              ]
+            },
+            "description": "Langkah 16: Memindahkan booking secara atomik dari Slot Utama ke Slot Kedua. Mengunci ID slot urut terkecil dulu (MIN -> MAX) guna mencegah deadlock."
+          }
+        },
+        {
+          "name": "17. Simpan Catatan Bimbingan (MongoDB)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Catatan Bimbingan Bab 4: Query SELECT FOR UPDATE dan Deadlock Prevention Swap berjalan lancar.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/bookings/{{booking_id}}/notes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bookings",
+                "{{booking_id}}",
+                "notes"
+              ]
+            },
+            "description": "Langkah 17: Menyimpan catatan konsultasi ke koleksi consultation_notes di MongoDB."
+          }
+        },
+        {
+          "name": "18. Baca Catatan Bimbingan (MongoDB)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/bookings/{{booking_id}}/notes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bookings",
+                "{{booking_id}}",
+                "notes"
+              ]
+            },
+            "description": "Langkah 18: Membaca kembali catatan konsultasi dari MongoDB berdasarkan booking_id."
+          }
+        },
+        {
+          "name": "19. Login Dosen (Untuk Presensi & Tutup Slot)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var json = pm.response.json();",
+                  "    if (json.data) {",
+                  "        if (json.data.access_token) pm.collectionVariables.set('token', json.data.access_token);",
+                  "        if (json.data.refresh_token) pm.collectionVariables.set('refresh_token', json.data.refresh_token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"pak_dosen\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Langkah 19: Ganti sesi kembali ke Dosen untuk menandai kehadiran dan menutup slot kosong."
+          }
+        },
+        {
+          "name": "20. Dosen Tandai Kehadiran (attended)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"attended\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/bookings/{{booking_id}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bookings",
+                "{{booking_id}}",
+                "status"
+              ]
+            },
+            "description": "Langkah 20: Dosen menandai status kehadiran mahasiswa menjadi 'attended'."
+          }
+        },
+        {
+          "name": "21. Dosen Tutup Slot Utama (Sudah Kosong Setelah Swap)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/slots/{{slot_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "slots",
+                "{{slot_id}}"
+              ]
+            },
+            "description": "Langkah 21: Menutup Slot Utama (berhasil 200 OK karena pemesannya sudah pindah ke Slot Kedua saat Swap)."
+          }
+        },
+        {
+          "name": "22. Refresh Token (Token Rotation)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var json = pm.response.json();",
+                  "    if (json.data) {",
+                  "        if (json.data.access_token) pm.collectionVariables.set('token', json.data.access_token);",
+                  "        if (json.data.refresh_token) pm.collectionVariables.set('refresh_token', json.data.refresh_token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "Langkah 22: Menukar refresh_token lama dengan pasangan token baru (token lama otomatis dicabut)."
+          }
+        },
+        {
+          "name": "23. Logout (Cabut Refresh Token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Langkah 23: Mencabut refresh_token saat logout."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Opsional (Register Baru, Batal Booking & Tes Error)",
+      "item": [
+        {
+          "name": "Register Mahasiswa Baru",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"mahasiswa_baru\",\n  \"name\": \"Mahasiswa Uji Coba\",\n  \"email\": \"mahasiswa_baru@vokasi.unair.ac.id\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Gunakan jika ingin mendemokan registrasi akun mahasiswa baru."
+          }
+        },
+        {
+          "name": "Register Calon Dosen Baru",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"dosen_baru\",\n  \"name\": \"Dosen Uji Coba\",\n  \"email\": \"dosen_baru@vokasi.unair.ac.id\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Setelah daftar, naikkan role-nya di pgAdmin menjadi 'dosen'."
+          }
+        },
+        {
+          "name": "Mahasiswa Batalkan Booking (Slot Kedua)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/slots/{{target_slot_id}}/book",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "slots",
+                "{{target_slot_id}}",
+                "book"
+              ]
+            },
+            "description": "Pastikan login sebagai Mahasiswa sebelum memanggil endpoint ini, dan booking belum berstatus 'attended'."
+          }
+        },
+        {
+          "name": "Tes Error: Optimistic Lock Conflict (409 VERSION_CONFLICT)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"capacity\": 10,\n  \"version\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/slots/{{slot_id}}/capacity",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "slots",
+                "{{slot_id}}",
+                "capacity"
+              ]
+            },
+            "description": "Login sebagai Dosen lalu panggil setelah langkah 06 (saat version asli sudah 2). Sistem membuktikan error 409 VERSION_CONFLICT."
+          }
+        }
+      ]
+    }
+  ]
+}
