@@ -4,7 +4,8 @@ import (
 	"log/slog"
 	"os"
 )
-
+// NewLogger membuat structured logger JSON dengan level sesuai parameter.
+// Default info bila level tidak dikenali.
 func NewLogger(level string) *slog.Logger {
 	lv := slog.LevelInfo
 	switch level {
