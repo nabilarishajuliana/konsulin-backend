@@ -1,5 +1,6 @@
 package helper
-
+// Kumpulan konstanta error code yang dipakai seluruh service. Memakai konstanta
+// mencegah kesalahan ketik dan memudahkan client menangani error secara spesifik.
 const (
 	CodeUnauthorized     = "UNAUTHORIZED"
 	CodeForbidden        = "FORBIDDEN"

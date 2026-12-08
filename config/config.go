@@ -7,6 +7,8 @@ import (
 	"github.com/joho/godotenv"
 )
 
+// Config menyimpan seluruh konfigurasi aplikasi yang dibaca dari environment
+// variable. Nilainya dimuat sekali di awal lewat Load().
 type Config struct {
 	AppPort   string
 	LogLevel  string
@@ -17,7 +19,7 @@ type Config struct {
 	RedisAddr string
 	Swagger   bool
 }
-
+// DBConfig berisi parameter koneksi PostgreSQL.
 type DBConfig struct {
 	Host     string
 	Port     string
@@ -27,7 +29,7 @@ type DBConfig struct {
 	SSLMode  string
 	MaxConns int32
 }
-
+// JWTConfig berisi parameter penandatanganan access token.
 type JWTConfig struct {
 	Secret           string
 	Issuer           string
@@ -35,6 +37,9 @@ type JWTConfig struct {
 	RefreshTTLDays   int
 }
 
+// Load membaca environment variable dan memakai file .env bila ada.
+// File .env dipakai saat pengembangan lokal; di Docker variabel datang
+// langsung dari compose sehingga error godotenv diabaikan.
 func Load() Config {
 	_ = godotenv.Load()
 	return Config{
@@ -62,13 +67,14 @@ func Load() Config {
 	}
 }
 
+// getEnv mengembalikan nilai environment variable atau default bila kosong.
 func getEnv(key, def string) string {
 	if v := os.Getenv(key); v != "" {
 		return v
 	}
 	return def
 }
-
+// getEnvInt sama seperti getEnv tetapi untuk nilai integer.
 func getEnvInt(key string, def int) int {
 	if v := os.Getenv(key); v != "" {
 		if n, err := strconv.Atoi(v); err == nil {

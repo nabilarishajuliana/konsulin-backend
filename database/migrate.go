@@ -8,7 +8,10 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
-
+// RunMigrations menjalankan seluruh file .sql di folder dir secara berurutan
+// menurut nama. Semua DDL memakai IF NOT EXISTS sehingga aman dieksekusi
+// berkali-kali. Dipanggil otomatis dari main.go saat API startup, jadi
+// migrasi baru dari anggota lain cukup diletakkan di folder migrations/.
 func RunMigrations(ctx context.Context, pool *pgxpool.Pool, dir string) error {
 	files, err := filepath.Glob(filepath.Join(dir, "*.sql"))
 	if err != nil {

@@ -9,6 +9,9 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+// NewPostgres membuat connection pool PostgreSQL dan memastikan koneksi hidup
+// lewat Ping. MaxConns dibatasi sesuai konfigurasi agar tidak kehabisan slot
+// koneksi di sisi database.
 func NewPostgres(ctx context.Context, cfg config.DBConfig) (*pgxpool.Pool, error) {
 	dsn := fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=%s",
 		cfg.User, cfg.Password, cfg.Host, cfg.Port, cfg.Name, cfg.SSLMode)

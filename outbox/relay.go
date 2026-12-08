@@ -10,7 +10,9 @@ import (
 	"github.com/hibiken/asynq"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
-
+// Relay membaca tabel outbox secara berkala dan meneruskan event ke Redis via
+// Asynq. Berjalan sebagai goroutine di dalam proses API, bukan proses terpisah,
+// agar sederhana dideploy dan tetap mendukung pola Transactional Outbox.
 type Relay struct {
 	pool   *pgxpool.Pool
 	client *asynq.Client
@@ -20,7 +22,9 @@ type Relay struct {
 func NewRelay(pool *pgxpool.Pool, client *asynq.Client, logger *slog.Logger) *Relay {
 	return &Relay{pool: pool, client: client, logger: logger}
 }
-
+// Run menjalankan loop polling tiap 5 detik hingga ctx dibatalkan.
+// Dipanggil sebagai goroutine dari main.go saat startup dan dihentikan lewat
+// context cancellation saat graceful shutdown.
 func (r *Relay) Run(ctx context.Context) {
 	ticker := time.NewTicker(5 * time.Second)
 	defer ticker.Stop()
@@ -33,7 +37,10 @@ func (r *Relay) Run(ctx context.Context) {
 		}
 	}
 }
-
+// publishPending mengambil maksimal 50 event berstatus pending, enqueue ke
+// Asynq, lalu menandai sebagai published. TaskID memakai outbox id sebagai
+// idempotency key, sehingga event yang sama tidak ter-enqueue dua kali
+// walau relay crash setelah enqueue tetapi sebelum update status.
 func (r *Relay) publishPending(ctx context.Context) {
 	rows, err := r.pool.Query(ctx,
 		"SELECT id, event_type, payload FROM outbox WHERE status = 'pending' ORDER BY created_at LIMIT 50")

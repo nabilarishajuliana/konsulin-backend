@@ -17,7 +17,9 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/hibiken/asynq"
 )
-
+// Satu binary dua role: api untuk HTTP server, worker untuk Asynq consumer.
+// Role dipilih lewat flag -role saat menjalankan aplikasi, memudahkan deployment
+// terpisah di Docker Compose.
 func main() {
 	role := flag.String("role", "api", "api atau worker")
 	flag.Parse()
@@ -35,7 +37,10 @@ func main() {
 		os.Exit(1)
 	}
 }
-
+// startAPI menyalakan API server beserta Outbox Relay sebagai goroutine.
+// Urutan boot: konek database, jalankan migrasi, bangun manager, pasang route,
+// lalu listen. Graceful shutdown menunggu SIGINT atau SIGTERM sebelum
+// mematikan server dan menghentikan relay secara rapi.
 func startAPI(cfg config.Config, logger *slog.Logger) {
 	ctx := context.Background()
 

@@ -12,7 +12,9 @@ dist/
 *.exe
 
 # Logs
+logs/
 *.log
+coverage.out
 
 # IDE
 .vscode/
@@ -21,3 +23,7 @@ dist/
 # OS
 .DS_Store
 Thumbs.db
+
+*.dll
+*.so
+*.dylib
