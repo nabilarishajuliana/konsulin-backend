@@ -1,5 +1,6 @@
 package helper
-
+// PermissionSet menyimpan matriks role ke kumpulan permission.
+// Dipakai middleware RequirePermission untuk cek hak akses granular.
 type PermissionSet struct {
 	matrix map[string]map[string]bool
 }
@@ -7,7 +8,7 @@ type PermissionSet struct {
 func NewPermissionSet() *PermissionSet {
 	return &PermissionSet{matrix: defaultMatrix()}
 }
-
+// Has memeriksa apakah role tertentu memiliki permission yang diminta.
 func (p *PermissionSet) Has(role, permission string) bool {
 	perms, ok := p.matrix[role]
 	if !ok {
@@ -15,7 +16,8 @@ func (p *PermissionSet) Has(role, permission string) bool {
 	}
 	return perms[permission]
 }
-
+// PermissionsOf mengembalikan daftar permission yang dimiliki role.
+// Dipakai endpoint /auth/me untuk menyertakan permission di response profil.
 func (p *PermissionSet) PermissionsOf(role string) []string {
 	out := make([]string, 0)
 	for perm, allowed := range p.matrix[role] {
@@ -33,7 +35,8 @@ func set(perms ...string) map[string]bool {
 	}
 	return m
 }
-
+// defaultMatrix mendefinisikan permission bawaan untuk tiga role sistem:
+// mahasiswa, dosen, dan admin.
 func defaultMatrix() map[string]map[string]bool {
 	return map[string]map[string]bool{
 		"mahasiswa": set(
