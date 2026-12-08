@@ -9,7 +9,9 @@ import (
 )
 
 const ctxUserKey = "currentUser"
-
+// RequireAuth memeriksa header Authorization berformat Bearer, memverifikasi
+// token lewat JWTManager, lalu menyimpan AuthUser ke context request.
+// Dipasang pada seluruh grup endpoint yang membutuhkan login.
 func RequireAuth(jwt *helper.JWTManager) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		authz := c.Get("Authorization")
@@ -24,7 +26,8 @@ func RequireAuth(jwt *helper.JWTManager) fiber.Handler {
 		return c.Next()
 	}
 }
-
+// CurrentUser mengambil AuthUser dari context request.
+// Dipakai service setelah middleware RequireAuth berhasil.
 func CurrentUser(c *fiber.Ctx) (helper.AuthUser, bool) {
 	u, ok := c.Locals(ctxUserKey).(helper.AuthUser)
 	return u, ok

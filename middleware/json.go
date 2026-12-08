@@ -8,6 +8,8 @@ import (
 	"github.com/gofiber/fiber/v2"
 )
 
+// RequireJSON menolak request POST, PUT, atau PATCH yang Content-Typenya bukan
+// application/json. Dipasang di level grup /api/v1 agar konsisten.
 func RequireJSON(c *fiber.Ctx) error {
 	m := c.Method()
 	if m == fiber.MethodPost || m == fiber.MethodPut || m == fiber.MethodPatch {

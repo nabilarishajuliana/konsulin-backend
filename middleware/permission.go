@@ -5,7 +5,8 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 )
-
+// RequirePermission memeriksa apakah role user login memiliki permission tertentu.
+// Dipasang per endpoint sesuai matriks RBAC di PermissionSet.
 func RequirePermission(perms *helper.PermissionSet, permission string) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		user, ok := CurrentUser(c)
