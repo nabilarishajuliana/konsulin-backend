@@ -10,7 +10,9 @@ import (
 	"konsulin-backend/app/model"
 	"konsulin-backend/config"
 )
-
+// startWorker menyalakan Asynq consumer dengan concurrency 10. Setiap handler
+// event wajib idempoten sebab Asynq bisa memproses job lebih dari sekali bila
+// terjadi retry; pada versi ini handler hanya mencatat log, aman diulang.
 func startWorker(cfg config.Config, logger *slog.Logger) {
 	srv := asynq.NewServer(
 		asynq.RedisClientOpt{Addr: cfg.RedisAddr},
